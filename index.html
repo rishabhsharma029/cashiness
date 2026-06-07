@@ -1,0 +1,199 @@
+          <small id="recordCount">0 records</small>
+        </article>
+        <article class="metric income">
+          <span class="metric-label">Income</span>
+          <strong id="incomeValue">$0.00</strong>
+          <small>This period</small>
+        </article>
+        <article class="metric expense">
+          <span class="metric-label">Expenses</span>
+          <strong id="expenseValue">$0.00</strong>
+          <small>This period</small>
+        </article>
+        <article class="metric savings">
+          <span class="metric-label">Savings Rate</span>
+          <strong id="savingsValue">0%</strong>
+          <small>Income retained</small>
+        </article>
+      </section>
+
+      <section class="workspace">
+        <aside class="entry-panel" aria-labelledby="formTitle">
+          <div class="section-heading">
+            <p class="eyebrow">New Record</p>
+            <h2 id="formTitle">Add Finance Entry</h2>
+          </div>
+
+          <form id="transactionForm" class="record-form">
+            <div class="segmented-control" aria-label="Record type">
+              <label>
+                <input type="radio" name="type" value="income" checked>
+                <span>Income</span>
+              </label>
+              <label>
+                <input type="radio" name="type" value="expense">
+                <span>Expense</span>
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Date</span>
+              <input id="dateInput" name="date" type="date" required>
+            </label>
+
+            <label class="field">
+              <span>Category</span>
+              <select id="categoryInput" name="category" required>
+                <option value="Salary">Salary</option>
+                <option value="Freelance">Freelance</option>
+                <option value="Investment">Investment</option>
+                <option value="Rent">Rent</option>
+                <option value="Food">Food</option>
+                <option value="Transport">Transport</option>
+                <option value="Utilities">Utilities</option>
+                <option value="Software">Software</option>
+                <option value="Other">Other</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Description</span>
+              <input id="descriptionInput" name="description" type="text" maxlength="60" placeholder="Client payment, groceries, rent..." required>
+            </label>
+
+            <label class="field">
+              <span>Amount</span>
+              <input id="amountInput" name="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required>
+            </label>
+
+            <button class="button full" type="submit">Add Record</button>
+          </form>
+        </aside>
+
+        <section class="records-panel" aria-labelledby="recordsTitle">
+          <div class="records-header">
+            <div class="section-heading">
+              <p class="eyebrow">Records</p>
+              <h2 id="recordsTitle">Finance Ledger</h2>
+            </div>
+            <button class="text-button" id="clearButton" type="button">Clear All</button>
+          </div>
+
+          <div class="tools-row">
+            <label class="search-field">
+              <span>Search</span>
+              <input id="searchInput" type="search" placeholder="Search records">
+            </label>
+            <label class="select-field">
+              <span>Type</span>
+              <select id="typeFilter">
+                <option value="all">All</option>
+                <option value="income">Income</option>
+                <option value="expense">Expense</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="chart-panel" aria-label="Income and expense comparison">
+            <div class="chart-row">
+              <span>Income</span>
+              <div class="bar-track">
+                <div class="bar income-bar" id="incomeBar"></div>
+              </div>
+              <strong id="incomeChartValue">$0</strong>
+            </div>
+            <div class="chart-row">
+              <span>Expense</span>
+              <div class="bar-track">
+                <div class="bar expense-bar" id="expenseBar"></div>
+              </div>
+              <strong id="expenseChartValue">$0</strong>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Details</th>
+                  <th>Category</th>
+                  <th>Type</th>
+                  <th class="amount-column">Amount</th>
+                  <th class="action-column">Action</th>
+                </tr>
+              </thead>
+              <tbody id="recordsBody"></tbody>
+            </table>
+            <p class="empty-state" id="emptyState">No finance records found.</p>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const storageKey = "ledgerview-records";
+
+    const demoRecords = [
+      {
+        id: "demo-1",
+        type: "income",
+        date: "2026-06-01",
+        category: "Salary",
+        description: "Monthly salary",
+        amount: 3200
+      },
+      {
+        id: "demo-2",
+        type: "expense",
+        date: "2026-06-02",
+        category: "Rent",
+        description: "Apartment rent",
+        amount: 980
+      },
+      {
+        id: "demo-3",
+        type: "expense",
+        date: "2026-06-03",
+        category: "Software",
+        description: "Design tool subscription",
+        amount: 24
+      },
+      {
+        id: "demo-4",
+        type: "income",
+        date: "2026-06-04",
+        category: "Freelance",
+        description: "Landing page project",
+        amount: 650
+      }
+    ];
+
+    const form = document.querySelector("#transactionForm");
+    const recordsBody = document.querySelector("#recordsBody");
+    const emptyState = document.querySelector("#emptyState");
+    const dateInput = document.querySelector("#dateInput");
+    const categoryInput = document.querySelector("#categoryInput");
+    const descriptionInput = document.querySelector("#descriptionInput");
+    const amountInput = document.querySelector("#amountInput");
+    const searchInput = document.querySelector("#searchInput");
+    const typeFilter = document.querySelector("#typeFilter");
+    const clearButton = document.querySelector("#clearButton");
+    const loadDemoButton = document.querySelector("#loadDemoButton");
+    const exportButton = document.querySelector("#exportButton");
+
+    const balanceValue = document.querySelector("#balanceValue");
+    const incomeValue = document.querySelector("#incomeValue");
+    const expenseValue = document.querySelector("#expenseValue");
+    const savingsValue = document.querySelector("#savingsValue");
+    const recordCount = document.querySelector("#recordCount");
+    const incomeBar = document.querySelector("#incomeBar");
+    const expenseBar = document.querySelector("#expenseBar");
+    const incomeChartValue = document.querySelector("#incomeChartValue");
+    const expenseChartValue = document.querySelector("#expenseChartValue");
+
+    let records = loadRecords();
+
+    dateInput.valueAsDate = new Date();
+    render();
